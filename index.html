@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Generator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif;}
+body{
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#fff;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+header{
+  text-align:center;
+  padding:20px;
+  font-size:24px;
+  font-weight:bold;
+}
+.container{
+  width:90%;
+  max-width:1000px;
+  margin:auto;
+  backdrop-filter: blur(15px);
+  background: rgba(255,255,255,0.08);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+input, textarea, select{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  border:none;
+  outline:none;
+}
+textarea{height:200px;resize:none;}
+button{
+  padding:12px 20px;
+  border:none;
+  border-radius:10px;
+  background:#00c6ff;
+  color:#000;
+  cursor:pointer;
+  margin-top:10px;
+}
+button:hover{opacity:0.8;}
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.pricing{
+  display:flex;
+  gap:20px;
+  margin-top:40px;
+  flex-wrap:wrap;
+}
+.card{
+  flex:1;
+  min-width:250px;
+  padding:20px;
+  border-radius:15px;
+  background: rgba(255,255,255,0.1);
+  text-align:center;
+}
+@media(max-width:600px){
+  .actions{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+<header>AI Article & Social Media Generator</header><div class="container">
+  <h2>Dashboard</h2>
+  <input type="text" id="topic" placeholder="Enter Topic">
+  <input type="text" id="keywords" placeholder="Enter Keywords">
+  <select id="tone">
+    <option>Professional</option>
+    <option>Funny</option>
+    <option>Creative</option>
+  </select>  <div class="actions">
+    <button onclick="generateContent()">Generate</button>
+    <button onclick="copyText()">Copy to Clipboard</button>
+  </div>  <textarea id="output" placeholder="Generated content will appear here..."></textarea>  <div class="pricing">
+    <div class="card">
+      <h3>Basic</h3>
+      <p>Free</p>
+      <p>Limited usage</p>
+    </div>
+    <div class="card">
+      <h3>Pro</h3>
+      <p>$9/month</p>
+      <p>Unlimited articles</p>
+    </div>
+    <div class="card">
+      <h3>Enterprise</h3>
+      <p>$29/month</p>
+      <p>Team access & API</p>
+    </div>
+  </div>
+</div><script>
+async function generateContent(){
+  const topic = document.getElementById("topic").value;
+  const keywords = document.getElementById("keywords").value;
+  const tone = document.getElementById("tone").value;
+  const output = document.getElementById("output");
+
+  output.value = "Generating...";
+
+  const API_KEY = "YOUR_OPENAI_API_KEY"; // Replace with your key
+
+  const prompt = `Write a ${tone} article and social media post about ${topic} using keywords: ${keywords}`;
+
+  try{
+    const response = await fetch("https://api.openai.com/v1/chat/completions",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + API_KEY
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [{role:"user", content: prompt}]
+      })
+    });
+
+    const data = await response.json();
+    output.value = data.choices[0].message.content;
+  }catch(err){
+    output.value = "Error generating content.";
+  }
+}
+
+function copyText(){
+  const output = document.getElementById("output");
+  output.select();
+  document.execCommand("copy");
+  alert("Copied to clipboard!");
+}
+</script></body>
+</html>
